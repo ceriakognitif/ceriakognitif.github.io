@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Permainan Urut Cerita</title>
+    
+    <!-- Memuat Tailwind CSS untuk tampilan -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Memuat React dan ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Memuat Babel untuk menerjemahkan kode React agar dimengerti browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        .animate-slide-up { animation: slideUp 0.5s ease-out forwards; opacity: 0; }
+        .animate-zoom-in { animation: zoomIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .animate-bounce-slow { animation: bounce 2s infinite; }
+        
+        /* Mencegah scroll pada body saat di mobile agar terasa seperti native app */
+        body {
+            overscroll-behavior-y: none;
+        }
+        
+        /* Custom scrollbar yang lebih halus */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 h-screen w-screen overflow-hidden flex items-center justify-center font-sans text-gray-800">
+    <div id="root" class="w-full h-full"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Ikon Pengganti (SVG Manual agar tidak perlu install library) ---
+        const IconBase = ({ children, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {children}
+            </svg>
+        );
+
+        const Star = ({ className, style }) => (
+            <IconBase className={className} style={style}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></IconBase>
+        );
+        const Play = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        );
+        const RefreshCw = ({ className }) => (
+            <IconBase className={className}><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></IconBase>
+        );
+        const Check = ({ className, strokeWidth }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth || "2"} strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="20 6 9 17 4 12"></polyline></svg>
+        );
+        const ArrowRight = ({ className }) => (
+            <IconBase className={className}><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></IconBase>
+        );
+        const BookOpen = ({ className }) => (
+            <IconBase className={className}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></IconBase>
+        );
+        const HomeIcon = ({ className }) => (
+            <IconBase className={className}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></IconBase>
+        );
+
+        // --- Data Cerita ---
+        const SCENARIOS = {
+            cuci_tangan: {
+                id: 'cuci_tangan',
+                title: '🧼 Mencuci Tangan',
+                color: 'bg-cyan-100',
+                borderColor: 'border-cyan-500',
+                buttonColor: 'bg-cyan-500 hover:bg-cyan-600',
+                items: [
+                { id: 1, text: 'Tangan Kotor', icon: '👐', detail: 'Tangan kotor setelah bermain.' },
+                { id: 2, text: 'Mencuci Tangan', icon: '🧼', detail: 'Mencuci tangan dengan sabun dan air.' },
+                { id: 3, text: 'Tangan Bersih', icon: '✨', detail: 'Tangan jadi bersih dan wangi.' },
+                ],
+                narrative: "Tanganku kotor. Aku cuci tangan. Tanganku bersih."
+            },
+            siram_tanaman: {
+                id: 'siram_tanaman',
+                title: '🌻 Menyiram Tanaman',
+                color: 'bg-emerald-100',
+                borderColor: 'border-emerald-500',
+                buttonColor: 'bg-emerald-500 hover:bg-emerald-600',
+                items: [
+                { id: 1, text: 'Tanaman Layu', icon: '🥀', detail: 'Tanaman terlihat layu dan kering.' },
+                { id: 2, text: 'Menyiram', icon: '🚿', detail: 'Menyiram tanaman dengan air.' },
+                { id: 3, text: 'Tanaman Segar', icon: '🌻', detail: 'Tanaman jadi segar dan mekar.' },
+                ],
+                narrative: "Tanamannya layu. Aku menyiram. Tanaman jadi segar."
+            },
+            pakai_sepatu: {
+                id: 'pakai_sepatu',
+                title: '👟 Memakai Sepatu',
+                color: 'bg-orange-100',
+                borderColor: 'border-orange-500',
+                buttonColor: 'bg-orange-500 hover:bg-orange-600',
+                items: [
+                { id: 1, text: 'Sepatu Lepas', icon: '👟', detail: 'Sepatu belum dipakai di lantai.' },
+                { id: 2, text: 'Memakai Sepatu', icon: '🧘', detail: 'Memasukkan kaki ke dalam sepatu.' },
+                { id: 3, text: 'Siap Berangkat', icon: '🚶', detail: 'Sudah rapi dan siap pergi.' },
+                ],
+                narrative: "Sepatuku di lantai. Aku pakai sepatu. Aku siap pergi."
+            },
+            buang_sampah: {
+                id: 'buang_sampah',
+                title: '🗑️ Membuang Sampah',
+                color: 'bg-rose-100',
+                borderColor: 'border-rose-500',
+                buttonColor: 'bg-rose-500 hover:bg-rose-600',
+                items: [
+                { id: 1, text: 'Ada Sampah', icon: '🥡', detail: 'Ada sampah bekas makanan.' },
+                { id: 2, text: 'Buang ke Tong', icon: '🗑️', detail: 'Membuang sampah ke tempatnya.' },
+                { id: 3, text: 'Lingkungan Bersih', icon: '🏡', detail: 'Halaman jadi bersih indah.' },
+                ],
+                narrative: "Ada sampah. Aku buang sampah. Lingkungan bersih."
+            },
+            minum_air: {
+                id: 'minum_air',
+                title: '💧 Minum Air',
+                color: 'bg-sky-100',
+                borderColor: 'border-sky-500',
+                buttonColor: 'bg-sky-500 hover:bg-sky-600',
+                items: [
+                { id: 1, text: 'Haus', icon: '🥵', detail: 'Tenggorokan terasa kering.' },
+                { id: 2, text: 'Minum Air', icon: '🥤', detail: 'Minum air putih segar.' },
+                { id: 3, text: 'Segar Kembali', icon: '😋', detail: 'Badan jadi segar kembali.' },
+                ],
+                narrative: "Aku haus. Aku minum. Aku segar."
+            },
+            rapi_mainan: {
+                id: 'rapi_mainan',
+                title: '🧸 Merapikan Mainan',
+                color: 'bg-pink-100',
+                borderColor: 'border-pink-500',
+                buttonColor: 'bg-pink-500 hover:bg-pink-600',
+                items: [
+                { id: 1, text: 'Berantakan', icon: '🧩', detail: 'Mainan berserakan di lantai.' },
+                { id: 2, text: 'Membereskan', icon: '📦', detail: 'Memasukkan mainan ke kotak.' },
+                { id: 3, text: 'Rapi', icon: '✨', detail: 'Ruangan jadi rapi kembali.' },
+                ],
+                narrative: "Mainanku berantakan. Aku merapikan. Ruangan rapi."
+            },
+            gosok_gigi: {
+                id: 'gosok_gigi',
+                title: '🦷 Menggosok Gigi',
+                color: 'bg-teal-100',
+                borderColor: 'border-teal-500',
+                buttonColor: 'bg-teal-500 hover:bg-teal-600',
+                items: [
+                { id: 1, text: 'Gigi Kotor', icon: '😬', detail: 'Gigi terlihat kotor di cermin.' },
+                { id: 2, text: 'Menggosok', icon: '🪥', detail: 'Menggosok gigi dengan pasta gigi.' },
+                { id: 3, text: 'Gigi Bersih', icon: '😁', detail: 'Gigi jadi putih dan bersih.' },
+                ],
+                narrative: "Gigiku kotor. Aku gosok gigi. Gigiku bersih."
+            },
+            pakai_masker: {
+                id: 'pakai_masker',
+                title: '😷 Memakai Masker',
+                color: 'bg-slate-100',
+                borderColor: 'border-slate-500',
+                buttonColor: 'bg-slate-500 hover:bg-slate-600',
+                items: [
+                { id: 1, text: 'Belum Masker', icon: '😐', detail: 'Mau keluar tapi belum pakai masker.' },
+                { id: 2, text: 'Pakai Masker', icon: '😷', detail: 'Memasang masker dengan benar.' },
+                { id: 3, text: 'Siap Pergi', icon: '👍', detail: 'Sudah aman dan siap beraktivitas.' },
+                ],
+                narrative: "Aku belum pakai masker. Aku pakai masker. Aku siap keluar."
+            },
+            makan_hewan: {
+                id: 'makan_hewan',
+                title: '🐱 Memberi Makan',
+                color: 'bg-amber-100',
+                borderColor: 'border-amber-500',
+                buttonColor: 'bg-amber-500 hover:bg-amber-600',
+                items: [
+                { id: 1, text: 'Hewan Lapar', icon: '😿', detail: 'Kucing terlihat lapar menunggu.' },
+                { id: 2, text: 'Beri Makan', icon: '🥣', detail: 'Menuangkan makanan ke wadah.' },
+                { id: 3, text: 'Hewan Kenyang', icon: '😺', detail: 'Hewan makan dengan lahap.' },
+                ],
+                narrative: "Hewan lapar. Aku beri makan. Hewan kenyang."
+            },
+            susun_buku: {
+                id: 'susun_buku',
+                title: '📚 Menyusun Buku',
+                color: 'bg-indigo-100',
+                borderColor: 'border-indigo-500',
+                buttonColor: 'bg-indigo-500 hover:bg-indigo-600',
+                items: [
+                { id: 1, text: 'Berantakan', icon: '📖', detail: 'Buku berserakan di meja.' },
+                { id: 2, text: 'Menyusun', icon: '👐', detail: 'Menyusun buku satu per satu.' },
+                { id: 3, text: 'Rak Rapi', icon: '📚', detail: 'Buku tersusun rapi di rak.' },
+                ],
+                narrative: "Bukuku berantakan. Aku menyusun. Rak buku rapi."
+            },
+            pakai_topi: {
+                id: 'pakai_topi',
+                title: '🧢 Pakai Topi',
+                color: 'bg-yellow-100',
+                borderColor: 'border-yellow-500',
+                buttonColor: 'bg-yellow-500 hover:bg-yellow-600',
+                items: [
+                { id: 1, text: 'Panas Terik', icon: '☀️', detail: 'Matahari bersinar sangat panas.' },
+                { id: 2, text: 'Pakai Topi', icon: '🧢', detail: 'Memakai topi untuk berlindung.' },
+                { id: 3, text: 'Nyaman', icon: '😎', detail: 'Tidak kepanasan lagi.' },
+                ],
+                narrative: "Hari panas. Aku pakai topi. Aku nyaman."
+            },
+            nyala_lampu: {
+                id: 'nyala_lampu',
+                title: '💡 Nyalakan Lampu',
+                color: 'bg-violet-100',
+                borderColor: 'border-violet-500',
+                buttonColor: 'bg-violet-500 hover:bg-violet-600',
+                items: [
+                { id: 1, text: 'Gelap', icon: '🌑', detail: 'Ruangan gelap gulita.' },
+                { id: 2, text: 'Tekan Saklar', icon: '👆', detail: 'Menekan tombol lampu.' },
+                { id: 3, text: 'Terang', icon: '💡', detail: 'Lampu menyala terang.' },
+                ],
+                narrative: "Ruangan gelap. Aku menyalakan lampu. Ruangan terang."
+            },
+            siap_tas: {
+                id: 'siap_tas',
+                title: '🎒 Siapkan Tas',
+                color: 'bg-red-100',
+                borderColor: 'border-red-500',
+                buttonColor: 'bg-red-500 hover:bg-red-600',
+                items: [
+                { id: 1, text: 'Tas Kosong', icon: '🎒', detail: 'Tas sekolah masih kosong.' },
+                { id: 2, text: 'Isi Buku', icon: '📕', detail: 'Memasukkan buku pelajaran.' },
+                { id: 3, text: 'Tas Siap', icon: '👌', detail: 'Tas sudah rapi dan siap.' },
+                ],
+                narrative: "Tas kosong. Aku isi buku. Tasku siap."
+            },
+            buka_bekal: {
+                id: 'buka_bekal',
+                title: '🍱 Membuka Bekal',
+                color: 'bg-lime-100',
+                borderColor: 'border-lime-500',
+                buttonColor: 'bg-lime-500 hover:bg-lime-600',
+                items: [
+                { id: 1, text: 'Bekal Tertutup', icon: '🍱', detail: 'Kotak bekal masih tertutup.' },
+                { id: 2, text: 'Membuka Bekal', icon: '👐', detail: 'Anak membuka tutup bekal.' },
+                { id: 3, text: 'Siap Makan', icon: '😋', detail: 'Anak tersenyum dengan bekal.' },
+                ],
+                narrative: "Bekalku tertutup. Aku membuka bekal. Aku siap makan."
+            },
+            nyala_keran: {
+                id: 'nyala_keran',
+                title: '🚰 Menyalakan Keran',
+                color: 'bg-blue-200',
+                borderColor: 'border-blue-500',
+                buttonColor: 'bg-blue-500 hover:bg-blue-600',
+                items: [
+                { id: 1, text: 'Keran Tertutup', icon: '🚰', detail: 'Air belum mengalir.' },
+                { id: 2, text: 'Membuka Keran', icon: '🤏', detail: 'Tangan memutar keran.' },
+                { id: 3, text: 'Air Mengalir', icon: '💧', detail: 'Air keluar dengan jelas.' },
+                ],
+                narrative: "Kran tertutup. Aku membuka kran. Air mengalir."
+            },
+            jaket_hujan: {
+                id: 'jaket_hujan',
+                title: '🧥 Jaket Hujan',
+                color: 'bg-slate-300',
+                borderColor: 'border-slate-600',
+                buttonColor: 'bg-slate-600 hover:bg-slate-700',
+                items: [
+                { id: 1, text: 'Hujan Turun', icon: '🌧️', detail: 'Awan gelap, hujan mulai turun.' },
+                { id: 2, text: 'Pakai Jaket', icon: '🧥', detail: 'Anak memakai jaket pelindung.' },
+                { id: 3, text: 'Tetap Kering', icon: '☂️', detail: 'Anak berjalan aman tidak basah.' },
+                ],
+                narrative: "Hujan turun. Aku pakai jaket. Aku tidak basah."
+            },
+            isi_botol: {
+                id: 'isi_botol',
+                title: '🍶 Mengisi Botol',
+                color: 'bg-cyan-200',
+                borderColor: 'border-cyan-600',
+                buttonColor: 'bg-cyan-600 hover:bg-cyan-700',
+                items: [
+                { id: 1, text: 'Botol Kosong', icon: '🍶', detail: 'Botol tanpa air.' },
+                { id: 2, text: 'Mengisi Air', icon: '🚰', detail: 'Air dituangkan ke botol.' },
+                { id: 3, text: 'Botol Penuh', icon: '🥛', detail: 'Botol siap diminum.' },
+                ],
+                narrative: "Botol kosong. Aku isi air. Botol penuh."
+            },
+            tutup_pintu: {
+                id: 'tutup_pintu',
+                title: '🚪 Menutup Pintu',
+                color: 'bg-stone-200',
+                borderColor: 'border-stone-500',
+                buttonColor: 'bg-stone-500 hover:bg-stone-600',
+                items: [
+                { id: 1, text: 'Pintu Terbuka', icon: '🚪', detail: 'Pintu rumah terbuka lebar.' },
+                { id: 2, text: 'Menutup', icon: '✋', detail: 'Anak memegang gagang pintu.' },
+                { id: 3, text: 'Tertutup Rapat', icon: '🔒', detail: 'Rumah terlihat aman tertutup.' },
+                ],
+                narrative: "Pintu terbuka. Aku menutup pintu. Pintu tertutup."
+            },
+            buang_tisu: {
+                id: 'buang_tisu',
+                title: '🤧 Buang Tisu',
+                color: 'bg-neutral-200',
+                borderColor: 'border-neutral-500',
+                buttonColor: 'bg-neutral-500 hover:bg-neutral-600',
+                items: [
+                { id: 1, text: 'Tisu Bekas', icon: '🤧', detail: 'Tisu habis dipakai di tangan.' },
+                { id: 2, text: 'Ke Tong Sampah', icon: '🚶', detail: 'Anak berjalan ke tong sampah.' },
+                { id: 3, text: 'Tisu Dibuang', icon: '🗑️', detail: 'Tong sampah bersih tertutup.' },
+                ],
+                narrative: "Tisu bekas. Aku buang tisu. Tempat sampah bersih."
+            },
+            angkat_tangan: {
+                id: 'angkat_tangan',
+                title: '🙋 Angkat Tangan',
+                color: 'bg-fuchsia-100',
+                borderColor: 'border-fuchsia-500',
+                buttonColor: 'bg-fuchsia-500 hover:bg-fuchsia-600',
+                items: [
+                { id: 1, text: 'Ingin Bertanya', icon: '🤔', detail: 'Anak terlihat sedang berpikir.' },
+                { id: 2, text: 'Angkat Tangan', icon: '🙋', detail: 'Anak mengangkat tangan kanan.' },
+                { id: 3, text: 'Guru Menjawab', icon: '👩‍🏫', detail: 'Guru memperhatikan anak.' },
+                ],
+                narrative: "Aku ingin bertanya. Aku angkat tangan. Guru menjawab."
+            }
+        };
+
+        const Card = ({ item, index, isSelected, onClick, showNumber, isCorrect }) => (
+            <div
+                onClick={() => onClick && onClick(index)}
+                className={`
+                    relative flex flex-col items-center justify-center 
+                    p-2 md:p-4 
+                    rounded-xl shadow-lg cursor-pointer transition-all duration-300
+                    h-full w-full
+                    ${isSelected ? 'scale-105 ring-4 ring-yellow-400 z-10' : 'hover:scale-105'}
+                    ${isCorrect ? 'bg-green-50 border-2 border-green-400' : 'bg-white border-2 border-gray-100'}
+                `}
+            >
+                {showNumber && (
+                    <div className="absolute top-2 left-2 w-6 h-6 md:w-8 md:h-8 text-xs md:text-sm bg-yellow-400 text-white font-bold rounded-full flex items-center justify-center shadow-sm">
+                        {index + 1}
+                    </div>
+                )}
+                <div className="text-4xl sm:text-5xl md:text-6xl mb-1 md:mb-3 animate-bounce-slow leading-relaxed">
+                    {item.icon}
+                </div>
+                <div className="text-center font-bold text-gray-700 text-xs sm:text-sm md:text-base leading-tight">
+                    {item.text}
+                </div>
+                {/* Visual cue for selection */}
+                {isSelected && (
+                    <div className="absolute inset-0 bg-yellow-400 opacity-20 rounded-xl animate-pulse"></div>
+                )}
+            </div>
+        );
+
+        function App() {
+            const [currentScenario, setCurrentScenario] = useState(() => {
+                const savedState = localStorage.getItem('level1GameState');
+                return savedState ? JSON.parse(savedState).currentScenario : null;
+            });
+            const [gamePhase, setGamePhase] = useState(() => {
+                const savedState = localStorage.getItem('level1GameState');
+                return savedState ? JSON.parse(savedState).gamePhase : 'menu'; // menu, intro, playing, success
+            });
+            const [cards, setCards] = useState(() => {
+                const savedState = localStorage.getItem('level1GameState');
+                return savedState ? JSON.parse(savedState).cards : [];
+            });
+            const [selectedCardIndex, setSelectedCardIndex] = useState(() => {
+                const savedState = localStorage.getItem('level1GameState');
+                return savedState ? JSON.parse(savedState).selectedCardIndex : null;
+            });
+            const [feedback, setFeedback] = useState(() => {
+                const savedState = localStorage.getItem('level1GameState');
+                return savedState ? JSON.parse(savedState).feedback : '';
+            });
+
+            useEffect(() => {
+                const gameState = {
+                    currentScenario,
+                    gamePhase,
+                    cards,
+                    selectedCardIndex,
+                    feedback
+                };
+                localStorage.setItem('level1GameState', JSON.stringify(gameState));
+            }, [currentScenario, gamePhase, cards, selectedCardIndex, feedback]);
+
+            // Memperbaiki masalah tinggi layar pada mobile browser (address bar)
+            useEffect(() => {
+                const setVh = () => {
+                    let vh = window.innerHeight * 0.01;
+                    document.documentElement.style.setProperty('--vh', `${vh}px`);
+                };
+                setVh();
+                window.addEventListener('resize', setVh);
+                return () => window.removeEventListener('resize', setVh);
+            }, []);
+
+            const startGame = (scenarioKey) => {
+                setCurrentScenario(SCENARIOS[scenarioKey]);
+                setCards(SCENARIOS[scenarioKey].items);
+                setGamePhase('intro');
+                setFeedback('');
+            };
+
+            const startPlaying = () => {
+                const shuffled = [...cards];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                if (JSON.stringify(shuffled) === JSON.stringify(cards) && cards.length > 1) {
+                    [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+                }
+                
+                setCards(shuffled);
+                setGamePhase('playing');
+                setFeedback('Ketuk satu gambar, lalu ketuk gambar lain untuk menukarnya.');
+            };
+
+            const handleCardClick = (index) => {
+                if (gamePhase !== 'playing') return;
+
+                if (selectedCardIndex === null) {
+                    setSelectedCardIndex(index);
+                    setFeedback('Pilih lokasi tujuan...');
+                } else {
+                    if (selectedCardIndex !== index) {
+                        const newCards = [...cards];
+                        [newCards[selectedCardIndex], newCards[index]] = [newCards[index], newCards[selectedCardIndex]];
+                        setCards(newCards);
+                        setFeedback('Gambar ditukar!');
+                    } else {
+                        setFeedback('Membatalkan pilihan.');
+                    }
+                    setSelectedCardIndex(null);
+                }
+            };
+
+            const checkAnswer = () => {
+                const isCorrect = cards.every((card, index) => card.id === index + 1);
+                if (isCorrect) {
+                    setGamePhase('success');
+                    setFeedback('Hebat! Susunanmu benar!');
+                } else {
+                    setFeedback('Belum tepat. Coba lagi ya!');
+                }
+            };
+
+            const resetGame = () => {
+                setGamePhase('menu');
+                setCurrentScenario(null);
+                setCards([]);
+                setSelectedCardIndex(null);
+            };
+
+            // --- Render Components ---
+
+            const renderMenu = () => (
+                <div className="flex flex-col items-center justify-center space-y-4 md:space-y-8 animate-fade-in p-2 md:p-6 w-full">
+                    <div className="text-center space-y-2">
+                        <h1 className="text-2xl md:text-4xl font-extrabold text-purple-600 tracking-tight">Urut Cerita</h1>
+                        <p className="text-gray-500 text-sm md:text-lg">Pilih cerita yang ingin kamu mainkan!</p>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-6 w-full max-w-6xl pb-20 md:pb-0">
+                        {Object.values(SCENARIOS).map((scenario) => (
+                        <button
+                            key={scenario.id}
+                            onClick={() => startGame(scenario.id)}
+                            className={`${scenario.color} ${scenario.borderColor} border-b-4 hover:border-b-2 active:border-b-0 active:mt-1 p-3 md:p-6 rounded-xl md:rounded-2xl transition-all duration-200 flex flex-col items-center text-center space-y-2 md:space-y-3 group h-full justify-between min-h-[120px] md:min-h-[180px]`}
+                        >
+                            <div className="text-4xl md:text-5xl transform group-hover:scale-110 transition-transform duration-300">
+                                {scenario.items[0].icon}
+                            </div>
+                            <h3 className="text-sm md:text-xl font-bold text-gray-800 leading-tight">{scenario.title}</h3>
+                            <span className="inline-flex items-center text-[10px] md:text-xs font-semibold text-gray-600 bg-white/50 px-2 py-1 rounded-full">
+                                {scenario.items.length} Langkah <ArrowRight className="w-3 h-3 ml-1" />
+                            </span>
+                        </button>
+                        ))}
+                    </div>
+                </div>
+            );
+
+            const renderIntro = () => (
+                <div className="flex flex-col h-full w-full max-w-4xl mx-auto">
+                    <div className="text-center mb-4 md:mb-6">
+                        <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-1">Ingat Urutannya Ya! 🧠</h2>
+                        <p className="text-xs md:text-base text-gray-600">Sebutkan nama gambarnya satu per satu.</p>
+                    </div>
+                    
+                    {/* Menggunakan grid responsif untuk kartu intro */}
+                    <div className="grid grid-cols-3 gap-2 md:gap-4 mb-4 md:mb-8 w-full px-2">
+                        {cards.map((item, idx) => (
+                        <div key={item.id} className="animate-slide-up h-full" style={{animationDelay: `${idx * 100}ms`}}>
+                             <div className="bg-white p-2 md:p-4 rounded-xl shadow-md border-2 border-gray-100 flex flex-col items-center text-center h-full justify-center">
+                                <div className="w-6 h-6 md:w-8 md:h-8 text-xs md:text-sm bg-purple-100 text-purple-600 font-bold rounded-full flex items-center justify-center mb-1 md:mb-2">
+                                    {idx + 1}
+                                </div>
+                                <div className="text-4xl sm:text-5xl md:text-6xl mb-1 md:mb-2">{item.icon}</div>
+                                <p className="font-semibold text-gray-700 text-xs sm:text-sm leading-tight">{item.text}</p>
+                            </div>
+                        </div>
+                        ))}
+                    </div>
+
+                    <div className="mt-auto flex justify-center pb-4 md:pb-0">
+                        <button
+                            onClick={startPlaying}
+                            className="bg-purple-600 hover:bg-purple-700 text-white text-base md:text-xl font-bold py-3 px-8 md:py-4 md:px-12 rounded-full shadow-lg transform hover:scale-105 transition-all flex items-center gap-2 md:gap-3"
+                        >
+                            <Play className="w-5 h-5 md:w-6 md:h-6" /> Mulai Mengacak!
+                        </button>
+                    </div>
+                </div>
+            );
+
+            const renderPlaying = () => (
+                <div className="flex flex-col h-full w-full max-w-4xl mx-auto">
+                    <div className="flex justify-between items-center mb-4 px-2">
+                        <div>
+                            <h2 className="text-lg md:text-2xl font-bold text-gray-800">Susun Gambar!</h2>
+                            <p className="text-xs md:text-sm text-gray-500">Ketuk gambar untuk menukar.</p>
+                        </div>
+                        <button onClick={() => startGame(currentScenario.id)} className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 bg-white shadow-sm border">
+                            <RefreshCw className="w-5 h-5 md:w-6 md:h-6" />
+                        </button>
+                    </div>
+
+                    {feedback && (
+                        <div className={`mx-2 mb-2 md:mb-4 px-3 py-2 rounded-lg text-center text-xs md:text-sm font-medium animate-pulse ${feedback.includes('Hebat') ? 'bg-green-100 text-green-700' : 'bg-yellow-50 text-yellow-700'}`}>
+                            {feedback}
+                        </div>
+                    )}
+
+                    <div className="grid grid-cols-3 gap-2 md:gap-4 mb-4 md:mb-8 flex-grow content-start px-2">
+                        {cards.map((item, idx) => (
+                        <div key={item.id} className="h-full aspect-[3/4] md:aspect-auto">
+                            <Card
+                                index={idx}
+                                item={item}
+                                isSelected={selectedCardIndex === idx}
+                                onClick={handleCardClick}
+                                showNumber={false}
+                            />
+                        </div>
+                        ))}
+                    </div>
+
+                    <div className="flex justify-center pb-6 md:pb-6 mt-auto">
+                        <button
+                            onClick={checkAnswer}
+                            className={`${currentScenario.buttonColor} text-white text-base md:text-xl font-bold py-3 px-8 md:py-3 md:px-10 rounded-full shadow-xl transform active:scale-95 transition-all flex items-center gap-2`}
+                        >
+                            <Check className="w-5 h-5 md:w-6 md:h-6" strokeWidth={3} /> Periksa Jawaban
+                        </button>
+                    </div>
+                </div>
+            );
+
+            const renderSuccess = () => (
+                <div className="flex flex-col items-center justify-center h-full text-center space-y-4 md:space-y-6 animate-zoom-in p-4 w-full max-w-2xl mx-auto">
+                    <div className="relative">
+                        <div className="absolute inset-0 animate-spin-slow opacity-20">
+                            <svg viewBox="0 0 100 100" className="w-full h-full text-yellow-400 fill-current">
+                                <path d="M50 0 L61 35 L98 35 L68 57 L79 91 L50 70 L21 91 L32 57 L2 35 L39 35 Z" />
+                            </svg>
+                        </div>
+                        <div className="flex justify-center gap-2 mb-2 md:mb-4">
+                            <Star className="w-10 h-10 md:w-16 md:h-16 text-yellow-400 fill-yellow-400 animate-bounce" style={{animationDelay: '0ms'}} />
+                            <Star className="w-14 h-14 md:w-20 md:h-20 text-yellow-400 fill-yellow-400 animate-bounce" style={{animationDelay: '200ms'}} />
+                            <Star className="w-10 h-10 md:w-16 md:h-16 text-yellow-400 fill-yellow-400 animate-bounce" style={{animationDelay: '400ms'}} />
+                        </div>
+                    </div>
+
+                    <h2 className="text-3xl md:text-4xl font-extrabold text-green-600">Luar Biasa!</h2>
+                    <p className="text-base md:text-xl text-gray-600">Kamu berhasil menyusun cerita dengan benar.</p>
+
+                    <div className="bg-white p-4 md:p-6 rounded-2xl shadow-lg w-full border-l-4 md:border-l-8 border-purple-500 my-2 md:my-4 text-left">
+                        <h3 className="flex items-center gap-2 font-bold text-gray-800 mb-2 text-sm md:text-base">
+                            <BookOpen className="w-4 h-4 md:w-5 md:h-5 text-purple-500" /> Waktunya Bercerita:
+                        </h3>
+                        <p className="text-base md:text-lg text-gray-700 leading-relaxed italic">
+                            "{currentScenario.narrative}"
+                        </p>
+                        <div className="mt-4 flex gap-2">
+                            <span className="text-[10px] md:text-xs font-bold text-gray-400 bg-gray-100 px-2 py-1 rounded">Coba ceritakan ulang kepada Ayah/Ibu! 🗣️</span>
+                        </div>
+                    </div>
+
+                    <div className="flex gap-3 md:gap-4 w-full justify-center">
+                        <button
+                            onClick={resetGame}
+                            className="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-4 md:px-6 text-sm md:text-base rounded-full transition-colors flex items-center gap-2 flex-1 md:flex-none justify-center"
+                        >
+                            Menu Utama
+                        </button>
+                        <button
+                            onClick={() => startGame(currentScenario.id)}
+                            className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-4 md:px-6 text-sm md:text-base rounded-full shadow-lg transition-colors flex items-center gap-2 flex-1 md:flex-none justify-center"
+                        >
+                            <RefreshCw className="w-4 h-4 md:w-5 md:h-5" /> Main Lagi
+                        </button>
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="w-full h-full md:min-h-screen bg-gray-50 flex items-center justify-center font-sans md:p-4 selection:bg-purple-200">
+                    <div className="w-full h-full md:h-auto md:max-w-5xl md:min-h-[600px] bg-white md:rounded-3xl shadow-none md:shadow-2xl overflow-hidden flex flex-col relative">
+                        
+                        {/* Header */}
+                        <div className="bg-white border-b border-gray-100 p-3 md:p-4 flex justify-between items-center z-10 shrink-0">
+                            <button onClick={() => window.location.href = 'index.html'} className="p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-600">
+                                <HomeIcon className="w-5 h-5 md:w-6 md:h-6" />
+                            </button>
+                            <div className="flex items-center gap-2">
+                                <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-red-400"></div>
+                                <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-yellow-400"></div>
+                                <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-green-400"></div>
+                            </div>
+                            <div className="text-gray-400 text-[10px] md:text-xs font-bold tracking-widest uppercase">
+                                Permainan Kognitif Anak
+                            </div>
+                        </div>
+
+                        {/* Main Content Area */}
+                        <div className="flex-grow p-3 md:p-8 bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 overflow-y-auto">
+                            {gamePhase === 'menu' && renderMenu()}
+                            {gamePhase === 'intro' && renderIntro()}
+                            {gamePhase === 'playing' && renderPlaying()}
+                            {gamePhase === 'success' && renderSuccess()}
+                        </div>
+
+                        {/* Footer Hint for Parents - Sticky on Mobile */}
+                        <div className="bg-yellow-50 p-2 md:p-3 text-center border-t border-yellow-100 shrink-0">
+                            <p className="text-[10px] md:text-xs text-yellow-800 font-medium flex items-center justify-center gap-1 md:gap-2">
+                                💡 <span className="font-bold">Tips:</span> 
+                                {gamePhase === 'intro' && "Minta anak menyebutkan nama benda."}
+                                {gamePhase === 'playing' && "Biarkan anak mencoba sendiri dulu."}
+                                {gamePhase === 'success' && "Pancing anak untuk bercerita ulang."}
+                                {gamePhase === 'menu' && "Pilih tema yang familiar."}
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

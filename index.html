@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permainan Kognitif - Siswa</title>
+    
+    <!-- Import Google Fonts (Lexend & Noto Sans) -->
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;900&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Import Material Symbols untuk Ikon -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body { font-family: 'Noto Sans', sans-serif; }
+        h1, h2, h3 { font-family: 'Lexend', sans-serif; }
+        
+        /* Animasi background bergerak halus */
+        @keyframes gradient-xy {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .animate-gradient {
+            background-size: 200% 200%;
+            animation: gradient-xy 15s ease infinite;
+        }
+
+        /* Utility untuk menyembunyikan elemen */
+        .hidden-view {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-yellow-100 via-pink-100 to-cyan-100 animate-gradient min-h-screen text-gray-800 transition-all duration-500 font-body">
+
+    <!-- ========================================== -->
+    <!-- BAGIAN 1: HALAMAN LOGIN -->
+    <!-- ========================================== -->
+    <div id="login-view" class="min-h-screen flex items-center justify-center p-4 sm:p-6 md:p-8">
+        <!-- Container Card: Lebar penuh di HP, max-md di tablet/desktop -->
+        <div class="w-full max-w-md bg-white/90 backdrop-blur-md rounded-[2rem] shadow-2xl border border-white/50 overflow-hidden animate-fade-in-up">
+            
+            <!-- Header Card -->
+            <div class="pt-8 pb-4 px-6 sm:px-8 text-center">
+                    <div class="inline-flex items-center justify-center w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-amber-100 text-amber-600 mb-4 shadow-sm">
+                    <img src="https://iili.io/fVnML1j.png" alt="Logo" class="w-full h-full object-contain">
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black text-gray-800 mb-1 tracking-tight">Selamat Datang! <span class="text-amber-600">Di CERIAKU</span></h1>
+                <p class="text-gray-500 text-xs sm:text-sm">Cerita Bergambar Anak Cerdas & Aktif</p>
+                <p class="text-gray-500 text-sm sm:text-base">Lengkapi data diri untuk mulai bermain.</p>
+            </div>
+
+            <!-- Form Input -->
+            <form onsubmit="handleLogin(event)" class="p-6 sm:p-8 pt-2 flex flex-col gap-4 sm:gap-5">
+                
+                <!-- Input Nama -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 ml-2">Nama Lengkap</label>
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-amber-500 transition-colors">
+                            <span class="material-symbols-outlined">badge</span>
+                        </div>
+                        <input id="input-nama" required type="text" class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition-all text-gray-700 placeholder-gray-400 text-sm sm:text-base shadow-sm" placeholder="Masukkan nama kamu">
+                    </div>
+                </div>
+
+                <!-- Input Sekolah -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 ml-2">Asal Sekolah</label>
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-amber-500 transition-colors">
+                            <span class="material-symbols-outlined">school</span>
+                        </div>
+                        <input id="input-sekolah" required type="text" class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition-all text-gray-700 placeholder-gray-400 text-sm sm:text-base shadow-sm" placeholder="Contoh: SDN Ngadirejo 03">
+                    </div>
+                </div>
+
+                <!-- Grid untuk Kelas & Kecamatan -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 ml-2">Kelas</label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-amber-500 transition-colors">
+                                <span class="material-symbols-outlined">menu_book</span>
+                            </div>
+                            <input id="input-kelas" required type="text" class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition-all text-gray-700 placeholder-gray-400 text-sm sm:text-base shadow-sm" placeholder="Contoh: PAUD/TK/1-6">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 ml-2">Kecamatan</label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-amber-500 transition-colors">
+                                <span class="material-symbols-outlined">location_city</span>
+                            </div>
+                            <input id="input-kecamatan" required type="text" class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition-all text-gray-700 placeholder-gray-400 text-sm sm:text-base shadow-sm" placeholder="Contoh: Wonoasri">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Masuk -->
+                <button id="btn-login" type="submit" class="mt-2 w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-bold py-3.5 rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center gap-2 group disabled:opacity-70 disabled:cursor-not-allowed">
+                    <span id="btn-text">Mulai Permainan</span> 
+                    <span id="btn-icon" class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </button>
+
+            </form>
+
+            <div class="bg-gray-50 px-6 sm:px-8 py-4 border-t border-gray-100 text-center">
+                <p class="text-[10px] sm:text-xs text-gray-500">© 2025 Permainan Kognitif. Created by Fudak Winduko</p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- BAGIAN 2: HALAMAN DASHBOARD (Hidden Awal) -->
+    <!-- ========================================== -->
+    <div id="dashboard-view" class="hidden-view flex-col min-h-screen">
+        
+        <!-- Navbar Responsif -->
+        <nav class="bg-white/80 backdrop-blur-md border-b border-white/50 px-4 md:px-6 py-3 md:py-4 sticky top-0 z-50 shadow-sm">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-2 md:gap-3">
+                    <div class="w-10 h-10 md:w-12 md:h-12 rounded-lg shadow-lg rotate-3 shrink-0 overflow-hidden bg-amber-500 flex items-center justify-center">
+                        <img src="https://iili.io/fVnML1j.png" alt="Logo CERIAKU" class="w-full h-full object-contain">
+                    </div>
+                    <!-- Judul responsif -->
+                    <span class="text-base sm:text-lg md:text-xl font-bold tracking-tight text-gray-800 leading-tight">
+                        CERIAKU
+                    </span>
+                </div>
+                
+                <div class="flex items-center gap-2 md:gap-3">
+                    <div class="flex flex-col items-end">
+                        <span class="text-xs md:text-sm font-bold text-gray-700 max-w-[100px] sm:max-w-none truncate text-right" id="user-display-name">Halo, Pemain</span>
+                        <span class="hidden sm:inline-block text-[10px] md:text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full mt-0.5">Siswa Aktif</span>
+                    </div>
+                    <!-- Profile Icon -->
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-white border-2 border-amber-200 rounded-full flex items-center justify-center text-amber-500 shadow-md shrink-0">
+                        <span class="material-symbols-outlined text-lg md:text-2xl">person</span>
+                    </div>
+
+                    <!-- Tombol Keluar -->
+                    <button onclick="showLogoutModal()" class="ml-1 w-8 h-8 md:w-10 md:h-10 bg-red-50 text-red-500 border-2 border-transparent hover:border-red-200 rounded-full flex items-center justify-center hover:bg-red-500 hover:text-white transition-all shadow-sm group shrink-0" title="Keluar">
+                        <span class="material-symbols-outlined text-lg md:text-2xl group-hover:scale-110 transition-transform">logout</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Konten Utama -->
+        <main class="flex-grow p-4 md:p-6 lg:p-8">
+            <div class="max-w-7xl mx-auto">
+                
+                <!-- Judul Halaman -->
+                <div class="mb-6 md:mb-10 text-center md:text-left">
+                    <span class="inline-block py-1 px-3 rounded-full bg-white/60 border border-white/50 text-amber-600 text-[10px] sm:text-xs font-bold tracking-wider mb-2 shadow-sm">GAME EDUKASI CERIAKU</span>
+                    <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-gray-900 mb-3 drop-shadow-sm leading-tight">Pilih Tingkatan Level</h1>
+                    <p class="text-gray-600 text-sm sm:text-base md:text-lg max-w-2xl mx-auto md:mx-0">Pilih tantanganmu dan mulai petualangan menyusun cerita! Semakin tinggi level, semakin seru tantangannya.</p>
+                </div>
+
+                <!-- Grid Kartu Level -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 lg:gap-8">
+
+                    <!-- Level 1 (Mudah) -->
+                    <div class="group relative bg-white rounded-3xl shadow-lg hover:shadow-2xl hover:shadow-green-500/20 hover:-translate-y-2 transition-all duration-300 border-2 border-transparent hover:border-green-400 overflow-hidden flex flex-col h-full active:scale-[0.98] md:active:scale-100">
+                        <div class="h-40 sm:h-44 md:h-48 overflow-hidden relative">
+                            <div class="w-full h-full bg-green-100 bg-cover bg-center transition-transform duration-700 group-hover:scale-110 group-hover:rotate-1" style="background-image: url('https://iili.io/fMeopdF.png');"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 group-hover:opacity-60 transition-opacity"></div>
+                            <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-green-600 text-xs font-black px-3 py-1.5 rounded-full uppercase shadow-lg tracking-wide flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">eco</span> Mudah
+                            </div>
+                        </div>
+                        <div class="p-5 md:p-6 flex flex-col flex-grow relative bg-white">
+                            <div class="mb-4">
+                                <h3 class="text-xl sm:text-2xl font-bold text-gray-800 group-hover:text-green-600 transition-colors">Level 1</h3>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="bg-green-100 text-green-700 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded">3 GAMBAR</span>
+                                    <span class="text-gray-400 text-[10px] sm:text-xs">• Pemula</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-500 text-sm mb-6 flex-grow leading-relaxed">
+                                Pemanasan otak! Urutkan <strong class="text-green-600">3 gambar</strong> sederhana menjadi sebuah cerita yang masuk akal.
+                            </p>
+                            <button onclick="playLevel(1)" class="w-full bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 text-white font-bold py-3 sm:py-3.5 rounded-xl shadow-md hover:shadow-lg hover:shadow-green-500/30 transition-all duration-300 flex items-center justify-center gap-2 group/btn transform active:scale-95 text-sm sm:text-base">
+                                Mulai Petualangan <span class="material-symbols-outlined text-lg group-hover/btn:translate-x-1 transition-transform">arrow_forward</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Level 2 (Sedang) -->
+                    <div class="group relative bg-white rounded-3xl shadow-lg hover:shadow-2xl hover:shadow-blue-500/20 hover:-translate-y-2 transition-all duration-300 border-2 border-transparent hover:border-blue-400 overflow-hidden flex flex-col h-full active:scale-[0.98] md:active:scale-100">
+                        <div class="h-40 sm:h-44 md:h-48 overflow-hidden relative">
+                            <div class="w-full h-full bg-blue-100 bg-cover bg-center transition-transform duration-700 group-hover:scale-110 group-hover:rotate-1" style="background-image: url('https://iili.io/fMeoeWl.jpg');"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 group-hover:opacity-60 transition-opacity"></div>
+                            <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-blue-600 text-xs font-black px-3 py-1.5 rounded-full uppercase shadow-lg tracking-wide flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">water_drop</span> Sedang
+                            </div>
+                        </div>
+                        <div class="p-5 md:p-6 flex flex-col flex-grow relative bg-white">
+                            <div class="mb-4">
+                                <h3 class="text-xl sm:text-2xl font-bold text-gray-800 group-hover:text-blue-600 transition-colors">Level 2</h3>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="bg-blue-100 text-blue-700 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded">4 GAMBAR</span>
+                                    <span class="text-gray-400 text-[10px] sm:text-xs">• Menengah</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-500 text-sm mb-6 flex-grow leading-relaxed">
+                                Tingkatkan fokus! Susun <strong class="text-blue-600">4 kartu gambar</strong> dengan alur kronologis yang tepat.
+                            </p>
+                            <button onclick="playLevel(2)" class="w-full bg-gradient-to-r from-blue-400 to-blue-600 hover:from-blue-500 hover:to-blue-700 text-white font-bold py-3 sm:py-3.5 rounded-xl shadow-md hover:shadow-lg hover:shadow-blue-500/30 transition-all duration-300 flex items-center justify-center gap-2 group/btn transform active:scale-95 text-sm sm:text-base">
+                                Mulai Tantangan <span class="material-symbols-outlined text-lg group-hover/btn:translate-x-1 transition-transform">arrow_forward</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Level 3 (Sulit) -->
+                    <div class="group relative bg-white rounded-3xl shadow-lg hover:shadow-2xl hover:shadow-red-500/20 hover:-translate-y-2 transition-all duration-300 border-2 border-transparent hover:border-red-400 overflow-hidden flex flex-col h-full active:scale-[0.98] md:active:scale-100">
+                        <div class="h-40 sm:h-44 md:h-48 overflow-hidden relative">
+                            <div class="w-full h-full bg-red-100 bg-cover bg-center transition-transform duration-700 group-hover:scale-110 group-hover:rotate-1" style="background-image: url('https://iili.io/fMeoy5g.png');"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 group-hover:opacity-60 transition-opacity"></div>
+                            <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-red-600 text-xs font-black px-3 py-1.5 rounded-full uppercase shadow-lg tracking-wide flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">local_fire_department</span> Sulit
+                            </div>
+                        </div>
+                        <div class="p-5 md:p-6 flex flex-col flex-grow relative bg-white">
+                            <div class="mb-4">
+                                <h3 class="text-xl sm:text-2xl font-bold text-gray-800 group-hover:text-red-600 transition-colors">Level 3</h3>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="bg-red-100 text-red-700 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded">5 GAMBAR</span>
+                                    <span class="text-gray-400 text-[10px] sm:text-xs">• Ahli</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-500 text-sm mb-6 flex-grow leading-relaxed">
+                                Uji logika maksimal! Analisa dan urutkan <strong class="text-red-600">5 gambar</strong> kompleks secara detail.
+                            </p>
+                            <button onclick="playLevel(3)" class="w-full bg-gradient-to-r from-red-400 to-red-600 hover:from-red-500 hover:to-red-700 text-white font-bold py-3 sm:py-3.5 rounded-xl shadow-md hover:shadow-lg hover:shadow-red-500/30 transition-all duration-300 flex items-center justify-center gap-2 group/btn transform active:scale-95 text-sm sm:text-base">
+                                Mulai Master <span class="material-symbols-outlined text-lg group-hover/btn:translate-x-1 transition-transform">arrow_forward</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+                
+                <!-- Widget Lanjutkan -->
+                <div id="resume-widget" class="hidden-view mt-6 sm:mt-8 md:mt-12 bg-white/80 backdrop-blur-sm border border-white rounded-2xl p-4 md:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm hover:shadow-md transition-all animate-fade-in-up">
+                    <div class="flex items-center gap-4 w-full sm:w-auto">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-tr from-amber-400 to-amber-600 text-white rounded-full flex items-center justify-center shadow-lg shrink-0">
+                            <span class="material-symbols-outlined text-xl sm:text-2xl">history_edu</span>
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-800 text-sm sm:text-base md:text-lg">Lanjutkan Terakhir?</p>
+                            <p class="text-xs sm:text-sm text-gray-500">
+                                Progresmu tersimpan di <span id="last-played-level" class="font-bold text-blue-600">Level -</span>.
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="continueGame()" class="w-full sm:w-auto bg-gray-900 hover:bg-gray-800 text-white font-bold py-3 px-6 sm:px-8 rounded-full shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center gap-2 text-sm sm:text-base">
+                        Lanjut Bermain <span class="material-symbols-outlined text-sm">play_arrow</span>
+                    </button>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Footer Dashboard -->
+        <footer class="mt-auto border-t border-white/40 bg-white/40 backdrop-blur-sm py-4 sm:py-6 md:py-8 text-center px-4">
+            <!-- Menu Footer -->
+            <div class="flex justify-center items-center gap-3 sm:gap-4 mb-2 text-[10px] sm:text-xs md:text-sm text-gray-500 font-medium">
+                <button onclick="showInfo('tentang')" class="hover:text-amber-600 transition-colors cursor-pointer">Tentang Kami</button>
+                <span class="text-gray-300">•</span>
+                <button onclick="showInfo('bantuan')" class="hover:text-amber-600 transition-colors cursor-pointer">Bantuan</button>
+                <span class="text-gray-300">•</span>
+                <button onclick="showInfo('privasi')" class="hover:text-amber-600 transition-colors cursor-pointer">Privasi</button>
+            </div>
+            
+            <p class="text-gray-600 font-medium text-[10px] sm:text-xs md:text-sm">© 2025 Permainan Kognitif. Created by Fudak Winduko</p>
+        </footer>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- BAGIAN 3: MODAL POP-UP (KELUAR & INFO) -->
+    <!-- ========================================== -->
+
+    <!-- Modal Keluar -->
+    <div id="logout-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden-view opacity-0 transition-opacity duration-300 px-4">
+        <div id="logout-modal-content" class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm transform scale-95 transition-transform duration-300 border border-white/20">
+            <div class="text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-red-50 mb-4 animate-bounce">
+                    <span class="material-symbols-outlined text-red-500 text-2xl sm:text-3xl">logout</span>
+                </div>
+                
+                <h3 class="text-lg sm:text-xl font-black text-gray-900 mb-2">Konfirmasi Keluar</h3>
+                <p class="text-xs sm:text-sm text-gray-500 mb-6 px-2">Apakah Anda yakin ingin keluar dari permainan? Progres level Anda akan tersimpan.</p>
+                
+                <div class="flex gap-3 justify-center">
+                    <button onclick="hideLogoutModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2.5 sm:py-3 px-4 rounded-xl transition-colors duration-200 text-sm sm:text-base">
+                        Tidak
+                    </button>
+                    <button onclick="confirmLogout()" class="flex-1 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-bold py-2.5 sm:py-3 px-4 rounded-xl shadow-lg shadow-red-500/30 transition-all duration-200 transform hover:scale-[1.02] text-sm sm:text-base">
+                        Ya, Keluar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Info (Tentang/Bantuan/Privasi) -->
+    <div id="info-modal" class="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden-view opacity-0 transition-opacity duration-300 px-4">
+        <div class="bg-white rounded-[2rem] shadow-2xl p-6 md:p-8 w-full max-w-lg transform scale-95 transition-transform duration-300 border border-white/20 relative">
+            <button onclick="hideInfo()" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-full transition-colors">
+                <span class="material-symbols-outlined text-xl">close</span>
+            </button>
+            <div class="mb-4">
+                <span class="inline-block p-2 bg-amber-50 rounded-xl text-amber-500 mb-3">
+                    <span class="material-symbols-outlined text-2xl">info</span>
+                </span>
+                <h3 id="info-title" class="text-xl sm:text-2xl font-black text-gray-900">Title</h3>
+            </div>
+            <div id="info-content" class="text-sm sm:text-base text-gray-600 leading-relaxed space-y-3">
+                <!-- Konten akan diisi lewat JS -->
+            </div>
+            <button onclick="hideInfo()" class="mt-6 w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-3 rounded-xl transition-colors">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- Script Logika -->
+    <script>
+        // URL Google Apps Script Anda
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5j1_6jmFG_eDTBL7s30EVeQcrUhGoLtUpAno2sMhu8VA8FLlyN9ssZ9Mcrt5l5g6OoQ/exec";
+
+        // --- Data Informasi ---
+        const infoData = {
+            'tentang': {
+                title: 'Tentang Kami',
+                content: '<p><strong>Permainan Kognitif</strong> adalah media pembelajaran interaktif yang dirancang khusus untuk melatih kemampuan berpikir logis dan kronologis siswa.</p><p>Aplikasi ini dikembangkan oleh <strong>Fudak Winduko</strong> dengan tujuan menciptakan suasana belajar yang menyenangkan melalui metode gamifikasi yang modern dan mudah digunakan.</p>'
+            },
+            'bantuan': {
+                title: 'Pusat Bantuan',
+                content: '<ul class="list-disc pl-5 space-y-2 marker:text-amber-500"><li><strong>Login:</strong> Masukkan nama, asal sekolah, kelas, dan kecamatan Anda dengan benar.</li><li><strong>Memilih Level:</strong> Tersedia 3 tingkat kesulitan. Mulailah dari Level 1 (Mudah) untuk pemanasan.</li><li><strong>Cara Bermain:</strong> Klik "Mulai" pada level yang diinginkan. Tugas Anda adalah menyusun gambar acak menjadi urutan cerita yang benar.</li><li><strong>Kendala Teknis:</strong> Jika permainan tidak berjalan lancar, cobalah untuk memuat ulang halaman atau periksa koneksi internet Anda.</li></ul>'
+            },
+            'privasi': {
+                title: 'Kebijakan Privasi',
+                content: '<p>Keamanan data Anda adalah prioritas kami.</p><ul class="list-disc pl-5 space-y-2 mt-2 marker:text-green-500"><li><strong>Pengumpulan Data:</strong> Kami hanya mengumpulkan data identitas dasar (Nama, Sekolah, Kelas, Kecamatan) untuk keperluan pencatatan skor.</li><li><strong>Penggunaan Data:</strong> Data digunakan semata-mata untuk evaluasi pendidikan oleh guru atau administrator terkait.</li><li><strong>Keamanan:</strong> Data Anda disimpan dengan aman dan tidak akan dibagikan kepada pihak ketiga tanpa izin.</li></ul>'
+            }
+        };
+
+        // --- Fungsi Modal Info ---
+        function showInfo(type) {
+            const modal = document.getElementById('info-modal');
+            const title = document.getElementById('info-title');
+            const content = document.getElementById('info-content');
+            
+            if (infoData[type]) {
+                title.textContent = infoData[type].title;
+                content.innerHTML = infoData[type].content;
+                
+                modal.classList.remove('hidden-view');
+                // Timeout kecil untuk transisi
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    modal.querySelector('div').classList.remove('scale-95');
+                    modal.querySelector('div').classList.add('scale-100');
+                }, 10);
+            }
+        }
+
+        function hideInfo() {
+            const modal = document.getElementById('info-modal');
+            
+            modal.classList.add('opacity-0');
+            modal.querySelector('div').classList.remove('scale-100');
+            modal.querySelector('div').classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden-view');
+            }, 300);
+        }
+
+        // --- Logika Login ---
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const btnLogin = document.getElementById('btn-login');
+            const btnText = document.getElementById('btn-text');
+            const btnIcon = document.getElementById('btn-icon');
+            
+            btnLogin.disabled = true;
+            btnText.textContent = "Menghubungkan...";
+            btnIcon.textContent = "sync";
+            btnIcon.classList.add("animate-spin");
+
+            const nama = document.getElementById('input-nama').value;
+            const sekolah = document.getElementById('input-sekolah').value;
+            const kelas = document.getElementById('input-kelas').value;
+            const kecamatan = document.getElementById('input-kecamatan').value;
+
+            sendDataToSpreadsheet({
+                action: "LOGIN",
+                name: nama,
+                school: sekolah,
+                grade: kelas,
+                district: kecamatan,
+                level: "-",
+                status: "Masuk Game"
+            });
+
+            const displayName = nama ? "Halo, " + nama.split(" ")[0] : "Halo, Pemain";
+            document.getElementById('user-display-name').textContent = displayName;
+            localStorage.setItem('playerName', nama);
+            checkLastProgress();
+
+            setTimeout(() => {
+                const loginView = document.getElementById('login-view');
+                loginView.style.opacity = '0'; 
+                
+                setTimeout(() => {
+                    loginView.classList.add('hidden-view');
+                    const dashboardView = document.getElementById('dashboard-view');
+                    dashboardView.classList.remove('hidden-view');
+                    void dashboardView.offsetWidth; 
+                    dashboardView.style.opacity = '0';
+                    dashboardView.style.transition = 'opacity 0.5s';
+                    dashboardView.style.opacity = '1';
+                    
+                    btnLogin.disabled = false;
+                    btnText.textContent = "Mulai Permainan";
+                    btnIcon.textContent = "arrow_forward";
+                    btnIcon.classList.remove("animate-spin");
+                    
+                }, 300); 
+            }, 1000);
+        }
+
+        // --- Logika Game ---
+        function playLevel(levelNumber) {
+            localStorage.setItem('lastLevel', levelNumber);
+            
+            const nama = document.getElementById('input-nama').value || localStorage.getItem('playerName');
+            const sekolah = document.getElementById('input-sekolah').value;
+            const kelas = document.getElementById('input-kelas').value;
+            const kecamatan = document.getElementById('input-kecamatan').value;
+            
+            if(nama) {
+                 sendDataToSpreadsheet({
+                    action: "START_LEVEL",
+                    name: nama,
+                    school: sekolah || "-",
+                    grade: kelas || "-",
+                    district: kecamatan || "-",
+                    level: "Level " + levelNumber,
+                    status: "Mulai Bermain"
+                });
+            }
+
+            window.location.href = `level${levelNumber}.html`;
+        }
+
+        function checkLastProgress() {
+            const lastLevel = localStorage.getItem('lastLevel');
+            const resumeWidget = document.getElementById('resume-widget');
+            const lastLevelText = document.getElementById('last-played-level');
+
+            if (lastLevel) {
+                resumeWidget.classList.remove('hidden-view');
+                lastLevelText.textContent = "Level " + lastLevel;
+            } else {
+                resumeWidget.classList.add('hidden-view');
+            }
+        }
+
+        function continueGame() {
+            const lastLevel = localStorage.getItem('lastLevel');
+            if (lastLevel) {
+                playLevel(lastLevel);
+            } else {
+                alert("Belum ada riwayat permainan.");
+            }
+        }
+
+        function sendDataToSpreadsheet(data) {
+            fetch(SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors", 
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            })
+            .then(() => console.log("Data dikirim (No-CORS)"))
+            .catch(error => console.error("Gagal kirim:", error));
+        }
+
+        // --- Logika Logout ---
+        document.addEventListener('DOMContentLoaded', function() {
+            const playerName = localStorage.getItem('playerName');
+            const loginView = document.getElementById('login-view');
+            const dashboardView = document.getElementById('dashboard-view');
+
+            if (playerName) {
+                // Jika playerName ada, selalu tampilkan dasbor
+                loginView.classList.add('hidden-view');
+                dashboardView.classList.remove('hidden-view');
+                document.getElementById('user-display-name').textContent = "Halo, " + playerName.split(" ")[0];
+                checkLastProgress();
+            } else {
+                // Jika tidak ada nama pemain, pastikan tampilan login terlihat dan dasbor tersembunyi
+                loginView.classList.remove('hidden-view');
+                dashboardView.classList.add('hidden-view');
+            }
+        });
+        function showLogoutModal() {
+            const modal = document.getElementById('logout-modal');
+            const content = document.getElementById('logout-modal-content');
+            modal.classList.remove('hidden-view');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function hideLogoutModal() {
+            const modal = document.getElementById('logout-modal');
+            const content = document.getElementById('logout-modal-content');
+            modal.classList.add('opacity-0');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden-view'); }, 300); 
+        }
+
+        function confirmLogout() {
+            hideLogoutModal();
+            const dashboardView = document.getElementById('dashboard-view');
+            const loginView = document.getElementById('login-view');
+            dashboardView.style.transition = 'opacity 0.3s';
+            dashboardView.style.opacity = '0';
+
+            setTimeout(() => {
+                dashboardView.classList.add('hidden-view');
+                localStorage.removeItem('playerName');
+                localStorage.removeItem('lastLevel');
+                loginView.classList.remove('hidden-view');
+                document.querySelector('form').reset();
+                void loginView.offsetWidth;
+                loginView.style.transition = 'opacity 0.5s';
+                loginView.style.opacity = '1';
+            }, 300);
+        }
+    </script>
+
+</body>
+</html>
