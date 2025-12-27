@@ -527,7 +527,7 @@
                         <p className="text-gray-500 text-sm md:text-lg font-medium">Ada 20 kegiatan seru untuk dimainkan!</p>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4 w-full max-w-6xl pb-24 md:pb-0 px-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-6 w-full max-w-6xl pb-24 md:pb-0">
                         {Object.values(SCENARIOS).map((scenario) => (
                         <button
                             key={scenario.id}
@@ -536,15 +536,18 @@
                                 relative overflow-hidden
                                 ${scenario.color} ${scenario.borderColor} 
                                 border-b-4 hover:border-b-2 active:border-b-0 active:mt-1 
-                                p-3 md:p-4 rounded-2xl transition-all duration-200 
-                                flex flex-col items-center text-center space-y-2 group 
-                                h-full justify-between min-h-[130px] shadow-sm
+                                p-3 md:p-6 rounded-2xl transition-all duration-200 
+                                flex flex-col items-center text-center space-y-2 md:space-y-3 group 
+                                h-full justify-between min-h-[140px] md:min-h-[180px] shadow-sm
                             `}
                         >
-                            <div className="text-4xl md:text-5xl transform group-hover:scale-110 transition-transform duration-300 drop-shadow-sm filter">
+                            <div className="text-4xl md:text-6xl transform group-hover:scale-110 transition-transform duration-300 drop-shadow-sm filter">
                                 {scenario.items[0].icon}
                             </div>
-                            <h3 className="text-xs md:text-sm font-bold text-gray-800 leading-tight w-full line-clamp-2">{scenario.title}</h3>
+                            <h3 className="text-sm md:text-lg font-bold text-gray-800 leading-tight w-full">{scenario.title}</h3>
+                            <span className="inline-flex items-center text-[10px] md:text-xs font-bold text-gray-600 bg-white/60 px-2 py-1 rounded-full backdrop-blur-sm">
+                                {scenario.items.length} Langkah
+                            </span>
                         </button>
                         ))}
                     </div>
